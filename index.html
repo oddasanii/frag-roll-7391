@@ -1,0 +1,125 @@
+html
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>REC // FRAG ROLL</title>
+  <link rel="preconnect" href="https://googleapis.com" />
+  <link rel="preconnect" href="https://gstatic.com" crossorigin />
+  <link href="https://googleapis.com" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #0b0b0d;
+      color: #f4f4f5;
+      font-family: "JetBrains Mono", monospace;
+      padding: 24px;
+      text-align: center;
+    }
+    main { width: 100%; max-width: 380px; }
+    h1 {
+      font-family: "VT323", monospace;
+      font-size: clamp(2rem, 8vw, 2.7rem);
+      letter-spacing: 0.06em;
+      font-weight: 400;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+    }
+    p {
+      font-size: 0.82rem;
+      line-height: 1.6;
+      color: #a1a1aa;
+      margin-bottom: 24px;
+    }
+    .slots { display: grid; gap: 12px; }
+    button, a.pull {
+      display: block;
+      width: 100%;
+      padding: 15px 18px;
+      background: transparent;
+      color: #f4f4f5;
+      border: 1px solid #3f3f46;
+      font: 600 0.88rem/1 "JetBrains Mono", monospace;
+      letter-spacing: 0.1em;
+      text-decoration: none;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    button:hover, a.pull:hover {
+      border-color: #f4f4f5;
+      background: #18181b;
+    }
+    .note {
+      margin-top: 20px;
+      font-size: 0.72rem;
+      color: #71717a;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>REC ● SHARD DRIFT</h1>
+    <p id="status">Pick 1 of 3 slots. Your roll locks to this browser.</p>
+    <div id="view" class="slots"></div>
+    <p class="note">1440 × 3200 QHD+ · @feoisugly</p>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "feoisugly_frag_roll_v1";
+    const ROLLS = [
+      { id: "FRAG-01", url: "https://drive.google.com/file/d/1B3jjjKbidDViM-eOrFfeHvnVy3IaGu0E/view?usp=drive_link" },
+      { id: "FRAG-02", url: "https://drive.google.com/file/d/1egENjEW97j7Ydlrl3vYeD8dZb_o_whXT/view?usp=drive_link" },
+      { id: "FRAG-03", url: "https://drive.google.com/file/d/12okx94KtNzN-u0MWf31i7lt2dzcAaacS/view?usp=drive_link" }
+    ];
+
+    const view = document.getElementById("view");
+    const status = document.getElementById("status");
+
+    function getSavedRoll() {
+      try {
+        const savedId = localStorage.getItem(STORAGE_KEY);
+        return ROLLS.find((item) => item.id === savedId) || null;
+      } catch {
+        return null;
+      }
+    }
+
+    function lockRoll() {
+      const picked = ROLLS[Math.floor(Math.random() * ROLLS.length)];
+      try {
+        localStorage.setItem(STORAGE_KEY, picked.id);
+      } catch {}
+      return picked;
+    }
+
+    function showLocked(roll) {
+      status.textContent = `Signal locked: ${roll.id} assigned to this browser.`;
+      view.innerHTML = "";
+      const link = document.createElement("a");
+      link.className = "pull";
+      link.href = roll.url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = `[ OPEN ${roll.id} ]`;
+      view.appendChild(link);
+    }
+
+    const existing = getSavedRoll();
+    if (existing) {
+      showLocked(existing);
+    } else {
+      ["[ FRAG ? ]", "[ FRAG ? ]", "[ FRAG ? ]"].forEach((label) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = label;
+        btn.addEventListener("click", () => showLocked(lockRoll()));
+        view.appendChild(btn);
+      });
+    }
+  </script>
+</body>
+</html>
